@@ -27,6 +27,7 @@ class CitroSprite extends CitroObject {
     public var useSrcRect:Bool = false;
     public var frame(default, set):Int = 0;
     public var totalFrames(default, null):Int = 0;
+    public var antialiasing = false;
     public var sheetWidth:Float = 0;
     public var sheetHeight:Float = 0;
     public var flipX:Bool = false;

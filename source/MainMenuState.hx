@@ -68,7 +68,7 @@ class MainMenuState extends MusicBeatState
 		var bg:CitroSprite = new CitroSprite(-80, 0);
         bg.loadGraphic(Paths.image('menuBG'));
 		bg.scale.set(0.35, 0.35);
-		bg2.bottom = false;
+		bg.bottom = false;
 		bg.screenCenter();
 		add(bg);
 
