@@ -31,14 +31,14 @@ using StringTools;
 
 @:headerInclude("3ds.h")
 typedef TitleData = {
-	titlex:Float,
-	titley:Float,
-	startx:Float,
-	starty:Float,
-	gfx:Float,
-	gfy:Float,
-	backgroundSprite:String,
-	bpm:Int
+	titlex:Null<Float>,
+	titley:Null<Float>,
+	startx:Null<Float>,
+	starty:Null<Float>,
+	gfx:Null<Float>,
+	gfy:Null<Float>,
+	backgroundSprite:Null<String>,
+	bpm:Null<Int>
 }
 
 class TitleState extends MusicBeatState
@@ -104,23 +104,23 @@ class TitleState extends MusicBeatState
 		    var jsonContent:String = Paths.getTextFromFile('images/gfDanceTitle.json');
 		    var cleanJson:String = JsonUtil.sanitizeJson(jsonContent);
 		    var parsedJSON:TitleData = cast Json.parse(cleanJson);
-		    
+			
 		    if (parsedJSON.titlex == null) {
-		        throw "JSON parsed but missing required fields (file likely missing)";
+		        throw "JSON parsed but missing required fields (file likely missing or invalid)";
 		    }
 		    
 		    var scaleX = 400 / 1280;
 		    var scaleY = 240 / 720;
 		    
 		    titleJSON = {
-		        titlex: parsedJSON.titlex * scaleX,
-		        titley: parsedJSON.titley * scaleY,
-		        startx: parsedJSON.startx * scaleX,
-		        starty: parsedJSON.starty * scaleY,
-		        gfx: parsedJSON.gfx * scaleX,
-		        gfy: parsedJSON.gfy * scaleY,
-		        backgroundSprite: parsedJSON.backgroundSprite,
-		        bpm: parsedJSON.bpm
+		        titlex: parsedJSON.titlex != null ? parsedJSON.titlex * scaleX : 200,
+		        titley: parsedJSON.titley != null ? parsedJSON.titley * scaleY : 30,
+		        startx: parsedJSON.startx != null ? parsedJSON.startx * scaleX : 200,
+		        starty: parsedJSON.starty != null ? parsedJSON.starty * scaleY : 190,
+		        gfx: parsedJSON.gfx != null ? parsedJSON.gfx * scaleX : 220,
+		        gfy: parsedJSON.gfy != null ? parsedJSON.gfy * scaleY : 130,
+		        backgroundSprite: parsedJSON.backgroundSprite != null ? parsedJSON.backgroundSprite : "",
+		        bpm: parsedJSON.bpm != null ? parsedJSON.bpm : 102
 		    };
 		} catch(e:Dynamic) {
 		    trace("WARNING: Using 3DS fallback title coordinates. Reason: " + e);
