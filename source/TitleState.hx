@@ -256,7 +256,7 @@ class TitleState extends MusicBeatState
 
 		var tweenProps = new Map<String, Float>();
 		tweenProps.set("y", credTextShit.y + 20);
-		CitroTween.tweenObject(credTextShit, tweenProps, 2.9, {ease: CitroEase.QUAD_INOUT});
+		CitroTween.tweenObject(credTextShit, {y: credTextShit.y + 20}, 2.9, {ease: CitroEase.QUAD_INOUT});
 
 		if (initialized) {
 			skipIntro();
