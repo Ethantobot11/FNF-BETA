@@ -51,10 +51,7 @@ class FlashingState extends MusicBeatState
 					ClientPrefs.flashing = false;
 					ClientPrefs.saveSettings();
 					SoundPlayer.playSound(Paths.sound('confirmMenu'));
-					
-					var props = new Map<String, Float>();
-					props.set("alpha", 0);
-					CitroTween.tweenObject(warnText, props, 1, {
+					CitroTween.tweenObject(warnText, {alpha: 0.0}, 1, {
 						onComplete: function() {
 							CitroTimer.start(0.5, function() {
 								MusicBeatState.switchState(new options.OptionsState());
@@ -63,9 +60,7 @@ class FlashingState extends MusicBeatState
 					});
 				} else {
 					SoundPlayer.playSound(Paths.sound('cancelMenu'));
-					var props = new Map<String, Float>();
-					props.set("alpha", 0);
-					CitroTween.tweenObject(warnText, props, 1, {
+					CitroTween.tweenObject(warnText, {alpha: 0.0}, 1, {
 						onComplete: function() {
 							MusicBeatState.switchState(new TitleState());
 						}
