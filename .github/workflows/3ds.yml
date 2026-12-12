@@ -7,7 +7,7 @@ permissions:
   discussions: write
 
 env:
-  PROJECT_NAME: FNF-PE 3DS
+  PROJECT_NAME: "FNF-PE 3DS"
   REPO_PATH: Ethantobot11/FNF-BETA
 
 jobs:
