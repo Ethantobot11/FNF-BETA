@@ -272,7 +272,7 @@ class StoryMenuState extends MusicBeatState
 		}
 	}
 
-	function changeDifficulty(change:Int = 0):Void
+		function changeDifficulty(change:Int = 0):Void
 	{
 		curDifficulty += change;
 		if (curDifficulty < 0) curDifficulty = CoolUtil.difficulties.length - 1;
@@ -284,21 +284,13 @@ class StoryMenuState extends MusicBeatState
 		var diff:String = CoolUtil.difficulties[curDifficulty];
 		var newImagePath = Paths.image('menudifficulties/' + Paths.formatToSongPath(diff));
 
-		// Simple fade tween for difficulty selector
-		var props = new Map<String, Float>();
-		props.set("y", leftArrow.y + 15);
-		props.set("alpha", 1);
-		
 		sprDifficulty.loadGraphic(newImagePath);
 		sprDifficulty.x = leftArrow.x + 60;
 		sprDifficulty.x += (308 - sprDifficulty.width) / 3;
 		sprDifficulty.alpha = 0;
 		sprDifficulty.y = leftArrow.y - 15;
-
-		CitroTween.tweenObject(sprDifficulty, props, 0.07, {
-			onComplete: function() {
-				// Tween finished
-			}
+		CitroTween.tweenObject(sprDifficulty, {y: leftArrow.y + 15, alpha: 1.0}, 0.07, {
+			onComplete: function() {}
 		});
 
 		#if !switch
