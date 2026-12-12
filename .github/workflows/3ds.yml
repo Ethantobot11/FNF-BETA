@@ -8,7 +8,7 @@ permissions:
 
 env:
   PROJECT_NAME: FNF-PE 3DS
-  REPO_PATH: Ethantobot11/FNF-PE
+  REPO_PATH: Ethantobot11/FNF-BETA
 
 jobs:
   get-commit-hash:
