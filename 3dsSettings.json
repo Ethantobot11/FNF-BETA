@@ -14,8 +14,8 @@
 		"defines": [],
 		"compileAsCIA": true,
 		"optimizations": {
-			"o2Flag": true,
-			"gFlag": true
+			"o2Flag": false,
+			"gFlag": false
 		},
 		"deleteTempFiles": true
 	},
