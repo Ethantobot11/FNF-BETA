@@ -51,10 +51,18 @@ class FreeplayState extends MusicBeatState
 		}
 		WeekData.loadTheFirstEnabledMod();
 
-		bg = new CitroSprite();
-		bg.loadGraphic(Paths.image('menuDesat'));
+        bg.loadGraphic(Paths.image('menuDesat'));
+		bg.scale.set(0.35, 0.35);
+		bg.bottom = false;
 		bg.screenCenter();
-		CitroG.state.members.push(bg);
+		add(bg);
+
+		var bg2:CitroSprite = new CitroSprite(-80, 0);
+        bg2.loadGraphic(Paths.image('menuDesat'));
+		bg2.scale.set(0.35, 0.35);
+		bg2.bottom = true;
+		bg2.screenCenter();
+		add(bg2);
 
 		for (i in 0...songs.length) {
 			var songText:Alphabet = new Alphabet(0, 120, songs[i].songName, true);

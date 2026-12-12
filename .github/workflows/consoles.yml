@@ -20,7 +20,7 @@ on:
         type: string
 
 env:
-  HAXE_VERSION: 4.3.7
+  HAXE_VERSION: 4.3.6
 
 jobs:
   build-console:
@@ -42,7 +42,7 @@ jobs:
         run: |
           apt-get update && apt-get install -y build-essential git wget curl       
 
-      - name: Install Console Toolchains & Audio Dependencies
+      - name: Install Console Toolchains & Dependencies
         run: |
           if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
             dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools
@@ -76,11 +76,9 @@ jobs:
             find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
             chmod +x /opt/devkitpro/tools/bin/makerom
             rm -rf bannertool.zip bannertool_extracted makerom.zip makerom_extracted
+            
           elif [ "${{ inputs.name }}" = "Wii U" ]; then
             dkp-pacman -S --noconfirm --needed devkitppc-gcc wut wut-tools general-tools wiiu-dev
-            mkdir -p .haxelib
-            haxelib setup .haxelib
-            haxelib git hxcpp https://github.com/kittycathy233/hxcpp --quiet
             haxelib git hxu_wut https://github.com/Ethantobot11/HxU_WUT --quiet
             haxelib git hxu_libnotifications https://github.com/Ethantobot11/HxU_LibNotifications --quiet
             haxelib git hxu_libmappedmemory https://github.com/Ethantobot11/HxU_LibMappedMemory --quiet
@@ -89,25 +87,25 @@ jobs:
             haxelib git hxu_sdl_fontcache https://github.com/Ethantobot11/HxU_SDL_FontCache --quiet
             haxelib git hxu_jansson https://github.com/Ethantobot11/HxU_Jansson --quiet
             haxelib git hxu_vorbis https://github.com/Ethantobot11/HxU_Vorbis --quiet
-            haxelib git reflaxe https://github.com/SomeRanDev/reflaxe.git --quiet
-            haxelib git reflaxe.cpp https://github.com/Ethantobot11/reflaxe.CPP nightly --quiet
+            
             haxelib list
           fi
-      - name: Build HXCPP Runner and Tools
+
+      - name: Build HXCPP Runner and Tools (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
           mkdir -p .haxelib
           haxelib setup .haxelib
-
           haxelib git hxcpp https://github.com/PsychEngine-report/hxcpp --quiet
 
           cd .haxelib/hxcpp/git/tools/run
           haxe compile.hxml
           cd ../hxcpp
           haxe compile.hxml
-          cd ../../../../
+          cd ../../../../          
+          
 
-      - name: Setup Virtual Environment and Install Pillow
+      - name: Setup Virtual Environment and Install Pillow (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
           sudo apt-get update && sudo apt-get install -y python3-pip
@@ -115,24 +113,45 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ffmpeg
           export PATH=/opt/devkitpro/tools/bin:$PATH
 
-      - name: Convert Images, XMLs & Audio Files
+      - name: Convert Images, XMLs & Audio Files (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
           python3 convert_assets.py
 
-      - name: Check Assets in Export Directory Before Packaging
+      - name: Prepare Banner Audio (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
-          echo "=== Scanning for RomFS / Assets in export folder ==="
-          if [ -d "export" ]; then
-            find export -type f \( -name "*.cea" -o -name "*.png" -o -name "*.json" -o -name "*.ogg" \) || echo "No specific asset files found matching filters."
-            echo "=== Full tree of export folder ==="
-            find export -maxdepth 3 -type d || true
+          echo "=== Checking for banner audio ==="
+          ls -lh assets/resources/ || echo "resources dir not found"
+          
+          if [ -f "assets/resources/audio_banner.wav" ]; then
+            echo "Copying audio_banner.wav to audio.wav..."
+            cp assets/resources/audio_banner.wav assets/resources/audio.wav
+            echo "Verifying copy..."
+            ls -lh assets/resources/audio.wav
           else
-            echo "export directory does not exist yet."
+            echo "ERROR: audio_banner.wav not found! Banner will use fallback sound."
+            echo "Creating silent fallback..."
+            ffmpeg -y -f lavfi -i anullsrc=r=32768:cl=mono -t 3 -c:a pcm_s16le assets/resources/audio.wav
           fi
 
-      - name: Build and Install 3DS Audio Libraries
+      - name: Verify Banner Audio Format
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          echo "=== Final banner audio check ==="
+          ffprobe -v error -show_entries stream=sample_rate,channels,bits_per_sample,codec_name \
+            -of default=noprint_wrappers=1 assets/resources/audio.wav
+          SAMPLE_RATE=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 assets/resources/audio.wav)
+          CHANNELS=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 assets/resources/audio.wav)
+          echo "Sample rate: $SAMPLE_RATE (need 44100)"
+          echo "Channels: $CHANNELS (need 2)"
+          if [ "$SAMPLE_RATE" != "44100" ] || [ "$CHANNELS" != "2" ]; then
+            echo "::warning::Banner audio format is incorrect! Home Menu may use fallback sound."
+          else
+            echo "✓ Banner audio format matches the working haxe3ds reference!"
+          fi
+
+      - name: Build and Install 3DS Audio Libraries (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
           export DEVKITPRO=/opt/devkitpro
@@ -146,10 +165,12 @@ jobs:
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
+          haxelib git ellawy https://github.com/AliAlafandy/ellawy linc-test --quiet
+          haxelib install format --quiet
 
           haxelib run haxe3ds -c -Dnx -Dno_pch
 
-      - name: Verify RomFS Inside Built CIA
+      - name: Verify RomFS Inside Built CIA (3DS)
         if: always() && inputs.name == 'Nintendo 3DS'
         run: |
           export PATH=/opt/devkitpro/tools/bin:$PATH
@@ -160,13 +181,15 @@ jobs:
             echo "output.cia not found!"
           fi
 
-      - name: Archive and Upload Workspace for Inspection
+      - name: Archive and Upload Workspace for Inspection (3DS)
         if: always() && inputs.name == 'Nintendo 3DS'
         uses: actions/upload-artifact@v4
         with:
           name: workspace-debug-3ds
           path: |
+            export/
             buildFiles/
+            output/
           if-no-files-found: ignore
           
       - name: Compile for Wii U via HxCompileU
@@ -174,22 +197,36 @@ jobs:
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITPPC=${DEVKITPRO}/devkitPPC
-          export DEVKITARM=${DEVKITPRO}/devkitARM
           export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/tools/bin:$PATH
-          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
-          git clone https://github.com/PsychEngine-report/hxCompileU.git
-          cd hxCompileU
+          mkdir -p .haxelib
+          haxelib setup .haxelib
+          
+          haxelib install hxcpp --quiet
+          git clone https://github.com/Ethantobot11/HaxeWiiU.git hxCompileU_repo
+          cd hxCompileU_repo
           haxe build.hxml
           cp export/haxeCompileU ../haxeCompileU
           cd ..
+          
+          haxelib remove hxcpp
+          haxelib git hxcpp https://github.com/Ethantobot11/hxcpp-wiiu --quiet
+          
+          cd .haxelib/hxcpp/git/tools/run
+          haxe compile.hxml
+          cd ../hxcpp
+          haxe compile.hxml
+
+          cd $GITHUB_WORKSPACE
           ./haxeCompileU --compile
 
-      - name: Archive and Upload Workspace for Inspection
+      - name: Archive and Upload Workspace for Inspection (Wii U)
         if: always() && inputs.name == 'Wii U'
         uses: actions/upload-artifact@v4
         with:
           name: workspace-debug-wiiu
           path: |
+            export/
+            buildFiles/
             output/
           if-no-files-found: ignore
 

@@ -68,18 +68,16 @@ class MainMenuState extends MusicBeatState
 		var bg:CitroSprite = new CitroSprite(-80, 0);
         bg.loadGraphic(Paths.image('menuBG'));
 		bg.scale.set(0.35, 0.35);
+		bg2.bottom = false;
 		bg.screenCenter();
-		CitroG.state.members.push(bg);
+		add(bg);
 
-		var bg:CitroSprite = new CitroSprite(-80, 0);
-		if (!bg.loadGraphic(Paths.image('menuBG'))) {
-			trace("❌ ERROR: Failed to load menuBG! Check if this file exists: " + Paths.image('menuBG'));
-		}
-		bg.scale.set(0.35, 0.35);
-		bg.screenCenter();
-		magenta.visible = false;
-		magenta.color = 0xFFfd719b;
-		CitroG.state.members.push(magenta);
+		var bg2:CitroSprite = new CitroSprite(-80, 0);
+        bg2.loadGraphic(Paths.image('menuBG'));
+		bg2.scale.set(0.35, 0.35);
+		bg2.bottom = true;
+		bg2.screenCenter();
+		add(bg2);
 
 		var scale:Float = 0.35; // Scaled for 3DS
 

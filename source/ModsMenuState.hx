@@ -256,7 +256,8 @@ class ModMetadata {
 		if(FileSystem.exists(path)) {
 			var rawJson:String = File.getContent(path);
 			if(rawJson != null && rawJson.length > 0) {
-				var stuff:Dynamic = Json.parse(rawJson);
+				var cleanJson = JsonUtil.sanitizeJson(rawJson);
+				var stuff:Dynamic = Json.parse(cleanJson);
 				var colors:Array<Int> = Reflect.getProperty(stuff, "color");
 				var desc:String = Reflect.getProperty(stuff, "description");
 				var name:String = Reflect.getProperty(stuff, "name");

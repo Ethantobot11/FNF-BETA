@@ -117,7 +117,8 @@ class Character extends CitroAnimate
 		var rawJson = File.getContent(path);
 		#end
 
-		var json:CharacterFile = cast Json.parse(rawJson);
+		var cleanJson = JsonUtil.sanitizeJson(rawJson);
+		var json:CharacterFile = cast Json.parse(cleanJson);
 		imageFile = json.image;
 
 		var animFolder:String = 'characters/' + curCharacter;

@@ -110,7 +110,8 @@ class WeekData {
 			rawJson = File.getContent(path);
 		}
 		if(rawJson != null && rawJson.length > 0) {
-			return cast Json.parse(rawJson);
+			var cleanJson = JsonUtil.sanitizeJson(rawJson);
+			return cast Json.parse(cleanJson);
 		}
 		return null;
 	}

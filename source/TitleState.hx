@@ -102,7 +102,9 @@ class TitleState extends MusicBeatState
 
 		try {
 		    var jsonContent:String = Paths.getTextFromFile('images/gfDanceTitle.json');
-		    var parsedJSON:TitleData = Json.parse(jsonContent);
+		    var cleanJson:String = JsonUtil.sanitizeJson(jsonContent);
+		    var parsedJSON:TitleData = cast Json.parse(cleanJson);
+		    
 		    if (parsedJSON.titlex == null) {
 		        throw "JSON parsed but missing required fields (file likely missing)";
 		    }

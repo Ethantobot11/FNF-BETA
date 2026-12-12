@@ -94,7 +94,8 @@ class Song
 	}
 
 	public static function parseJSONshit(rawJson:String):SwagSong {
-		var swagShit:SwagSong = cast Json.parse(rawJson).song;
+		var cleanJson = JsonUtil.sanitizeJson(rawJson);
+		var swagShit:SwagSong = cast Json.parse(cleanJson).song;
 		swagShit.validScore = true;
 		return swagShit;
 	}

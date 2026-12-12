@@ -36,6 +36,13 @@ class Paths {
 		currentLevel = name.toLowerCase();
 	}
 
+	inline static function formatPath(file:String):String {
+		if (file.startsWith("romfs:/")) {
+			return file;
+		}
+		return 'romfs:/assets/$file';
+	}
+
 	public static function getPath(file:String, type:String, ?library:Null<String> = null):String {
 		if (library != null) return getLibraryPath(file, library);
 
@@ -53,10 +60,12 @@ class Paths {
 	}
 
 	inline static function getLibraryPathForce(file:String, library:String):String {
+		if (file.startsWith("romfs:/")) return file;
 		return 'romfs:/assets/$library/$file';
 	}
 
 	inline public static function getPreloadPath(file:String = ''):String {
+		if (file.startsWith("romfs:/")) return file;
 		return 'romfs:/assets/$file'; 
 	}
 
@@ -76,7 +85,7 @@ class Paths {
 		var file:String = modsVideo(key);
 		if (FileSystem.exists(file)) return file;
 		#end
-		return 'romfs:/assets/videos/$key.$VIDEO_EXT';
+		return formatPath('videos/$key.$VIDEO_EXT');
 	}
 
 	static public function sound(key:String, ?library:String):String {
@@ -156,7 +165,7 @@ class Paths {
 		var file:String = modsFont(key);
 		if (FileSystem.exists(file)) return file;
 		#end
-		return 'romfs:/assets/fonts/$key';
+		return formatPath('fonts/$key');
 	}
 
 	inline static public function fileExists(key:String, type:String, ?ignoreMods:Bool = false, ?library:String):Bool {

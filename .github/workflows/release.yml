@@ -1,53 +1,58 @@
-name: Build Chart Editor For All Platforms
+name: Release
 
-on: workflow_dispatch
+on:
+  push:
+    tags:
+      - "v*"
+
+  workflow_dispatch:
 
 permissions:
   contents: write
-  discussions: write
-
-env:
-  PROJECT_NAME: FNF-3DS
-  REPO_PATH: Ethantobot11/FNF-BETA
 
 jobs:
-  get-commit-hash:
-    runs-on: ubuntu-latest
-    outputs:
-      commit_hash: ${{ steps.get_commit_hash.outputs.COMMIT_HASH }}
-    steps:
-      - name: Check Repository
-        run: |
-          echo "GITHUB_REPOSITORY: $GITHUB_REPOSITORY"
-          echo "REPO_PATH: ${{ env.REPO_PATH }}"
-          if [[ "$GITHUB_REPOSITORY" != "${{ env.REPO_PATH }}" ]]; then
-            echo "Doesn't seem to be correct, returning SIGABRT..."
-            exit 6
-          else
-            echo "Seems to be correct..."
-          fi
-      - name: Get latest commit hash
-        id: get_commit_hash
-        run: |
-          commit_hash=${GITHUB_SHA::7}
-          echo "Latest commit hash is $commit_hash"
-          echo "::set-output name=COMMIT_HASH::$commit_hash"
-  Build-Consoles:
+  Build:
     name: ${{ matrix.name }}
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - name: Nintendo 3DS
-            os: ubuntu-latest
-            buildArgs: "3ds -D haxe3ds -D final -Dn o_ssl"
-            artifactName: 3DSBuild
-            artifactPath: "buildFiles/*.cia"
-         # - name: Wii U
-         #   os: ubuntu-latest
-         #   buildArgs: "wiiu -D final -D cafe"
-         #   artifactName: WiiUBuild
-         #   artifactPath: "output/wiiuFiles/*.wuhb"
-    uses: ./.github/workflows/consoles.yml
+          - name: Windows x64
+            os: windows-2022
+            buildArgs: windows
+            artifactName: Windows x64
+            artifactPath: export\release\windows\bin\*
+          - name: Windows x32
+            os: windows-2022
+            buildArgs: "windows -32 -D HXCPP_M32 -D 32bits"
+            artifactName: Windows x32
+            artifactPath: export\32bit\windows\bin\*
+          - name: Linux
+            os: ubuntu-22.04
+            buildArgs: linux
+            artifactName: Linux
+            artifactPath: export/release/linux/bin/*
+          - name: MacOS
+            os: macos-15
+            buildArgs: mac
+            artifactName: MacOS
+            artifactPath: export/release/macos/bin/*
+          - name: Android x64
+            os: ubuntu-22.04
+            buildArgs: "android -ONLY_ARM64"
+            artifactName: Android x64
+            artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
+          - name: Android x32
+            os: ubuntu-22.04
+            buildArgs: "android -ONLY_ARMV7"
+            artifactName: Android x32
+            artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
+          - name: iOS
+            os: macos-15
+            buildArgs: "ios -nosign"
+            artifactName: iOS
+            artifactPath: "export/release/ios/build/Release-iphoneos/*.ipa"
+    uses: ./.github/workflows/build.yml
     with:
       name: ${{ matrix.name }}
       os: ${{ matrix.os }}
@@ -55,36 +60,30 @@ jobs:
       artifactName: ${{ matrix.artifactName }}
       artifactPath: ${{ matrix.artifactPath }}
 
-  Releaser:
-    needs: [get-commit-hash, Build-Consoles]
-    runs-on: ubuntu-latest
-    permissions: write-all
+  Release:
+    name: Create GitHub Release
+    needs: Build
+    runs-on: ubuntu-24.04
     steps:
-      - name: Download 3DS Build
-        uses: actions/download-artifact@main
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
         with:
-           name: 3DSBuild
-           path: buildFiles/
+          path: release
 
-      - name: Move 3DS CIA
-        run: mv buildFiles/output.cia buildFiles/${{ env.PROJECT_NAME }}.cia
+      - name: Prepare release files
+        shell: bash
+        run: |
+          set -e
+          mkdir -p dist
+          find release -type f -exec cp {} dist/ \;
+          echo "Release files:"
+          find dist -type f -maxdepth 1 -print
 
-     # - name: Download WiiUBuild Build
-     #   uses: actions/download-artifact@main
-     #   with:
-     #      name: WiiUBuild
-     #      path: output/wiiuFiles/
-
-     # - name: Move WiiUBuild Whub
-     #   run: mv output/wiiuFiles/*.wuhb output/wiiuFiles/${{ env.PROJECT_NAME }}.wuhb
-
-      - name: Publish The Release
+      - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "DevBuild ${{ needs.get-commit-hash.outputs.commit_hash }}"
-          tag_name: "devbuild-${{ needs.get-commit-hash.outputs.commit_hash }}"
-          make_latest: true
-          #prerelease: false
+          name: ${{ github.ref_name }} # AliA Game ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
           files: |
-            buildFiles/*cia
-       #     output/wiiuFiles/*wuhb
+            dist/*
