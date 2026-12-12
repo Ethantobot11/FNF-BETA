@@ -32,6 +32,7 @@ class CitroAnimate extends CitroObject {
     public var curAnim:String = "";
     public var finished:Bool = false;
     public var looped:Bool = false;
+    public var antialiasing = false;
     public var animations:Map<String, Array<Int>>;
 
     public function new(?ceaFile:String, defaultAnim:String = "") {
